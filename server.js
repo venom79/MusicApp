@@ -1,17 +1,25 @@
-const express = require('express');
-const path = require("path");
-const app = express();
+import dotenv from "dotenv";
+import app from "./app.js";
+import sequelize from "./db.js";
 
-// Middleware
-app.use(express.json());
+dotenv.config(); //loading environment variables
 
-// Serve frontend
-app.use(express.static(path.join(__dirname, "public")));
+const PORT = process.env.PORT || 8080;
 
-app.get('/',(req,res)=>{
-    res.send("hello world!");
-})
+const startServer = async () => {
+  try {
+    await sequelize.authenticate();
+    await sequelize.sync();
 
-app.listen(8080,(req,res)=>{
-    console.log("server started on http://localhost:8080/");
-})
+    console.log("Database connected");
+
+    app.listen(PORT, () => {
+      console.log(`Server started on http://localhost:${PORT}/`);
+    });
+
+  } catch (err) {
+    console.error("Database connection failed:", err);
+  }
+};
+
+startServer();
