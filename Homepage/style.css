@@ -1,0 +1,340 @@
+/* General Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #121212;
+  color: #fff;
+  line-height: 1.6;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  background: #000;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #1db954;
+}
+
+.nav-links {
+  display: flex;
+  list-style: none;
+}
+
+.nav-links li {
+  margin-left: 20px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #fff;
+  transition: 0.3s;
+}
+
+.nav-links a:hover {
+  color: #1db954;
+}
+
+/* Hero Section */
+.hero {
+  background: url('assets/hero-bg.jpg') center/cover no-repeat;
+  height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.hero-content h1 {
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+.hero-content p {
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+}
+
+#play-btn {
+  padding: 12px 25px;
+  background: #1db954;
+  color: #fff;
+  border: none;
+  border-radius: 25px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#play-btn:hover {
+  background: #17a44d;
+}
+
+/* Playlists */
+.playlists {
+  padding: 40px;
+  text-align: center;
+}
+
+.playlists h2 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+}
+
+.playlist-container {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.playlist-card {
+  background: #181818;
+  padding: 15px;
+  border-radius: 10px;
+  width: 180px;
+  transition: 0.3s;
+}
+
+.playlist-card img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.playlist-card:hover {
+  transform: scale(1.05);
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 20px;
+  background: #000;
+  margin-top: 20px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .nav-links {
+    display: none;
+  }
+
+  .hero-content h1 {
+    font-size: 2rem;
+  }
+
+  .playlist-container {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+/* Search Bar */
+.search {
+  text-align: center;
+  padding: 30px;
+}
+
+.search input {
+  padding: 12px;
+  width: 250px;
+  border-radius: 25px;
+  border: none;
+  outline: none;
+}
+
+.search button {
+  padding: 12px 20px;
+  margin-left: 10px;
+  border: none;
+  border-radius: 25px;
+  background: #1db954;
+  color: #fff;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.search button:hover {
+  background: #17a44d;
+}
+
+/* Artists Section */
+.artists {
+  padding: 40px;
+  text-align: center;
+}
+
+.artists h2 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+}
+
+.artist-container {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.artist-card {
+  background: #181818;
+  padding: 15px;
+  border-radius: 10px;
+  width: 150px;
+  transition: 0.3s;
+}
+
+.artist-card img {
+  width: 100%;
+  border-radius: 50%;
+}
+
+.artist-card:hover {
+  transform: scale(1.05);
+}
+
+/* Footer */
+.footer-links {
+  margin-bottom: 10px;
+}
+
+.footer-links a {
+  margin: 0 15px;
+  color: #bbb;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.footer-links a:hover {
+  color: #1db954;
+}
+
+/* Profile */
+.profile img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Genres */
+.genres {
+  padding: 40px;
+  text-align: center;
+}
+
+.genres h2 {
+  font-size: 2rem;
+  margin-bottom: 20px;
+}
+
+.genre-container {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.genre-card {
+  background: #1db954;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.genre-card:hover {
+  background: #17a44d;
+}
+
+/* New Releases */
+.releases {
+  padding: 40px;
+  text-align: center;
+}
+
+.release-container {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.release-card {
+  background: #181818;
+  padding: 15px;
+  border-radius: 10px;
+  width: 180px;
+  transition: 0.3s;
+}
+
+.release-card img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.release-card:hover {
+  transform: scale(1.05);
+}
+
+/* Music Player */
+.music-player {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #181818;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+}
+
+.player-song {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-song img {
+  width: 50px;
+  height: 50px;
+  border-radius: 5px;
+}
+
+.song-title {
+  font-weight: bold;
+}
+
+.song-artist {
+  font-size: 0.9rem;
+  color: #bbb;
+}
+
+.player-controls button {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 1.5rem;
+  margin: 0 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.player-controls button:hover {
+  color: #1db954;
+}
+
