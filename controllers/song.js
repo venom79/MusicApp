@@ -1,5 +1,5 @@
 import cloudinary from "../config/cloudinary.js";
-import Song from "../models/Song.js";
+import { Song, User, LikedSong } from "../models/associations.js";
 
 // Add a new song
 export const addSong = async (req, res) => {
@@ -11,7 +11,7 @@ export const addSong = async (req, res) => {
     }
 
     // Ensure artist is always an array
-    if (typeof artist === "string") {   
+    if (typeof artist === "string") {
       try {
         artist = JSON.parse(artist);
       } catch {
@@ -19,15 +19,12 @@ export const addSong = async (req, res) => {
       }
     }
 
-    // Uploaded files (already uploaded to Cloudinary via multer-storage-cloudinary)
+    // Uploaded files
     const audioFile = req.files?.audio ? req.files.audio[0] : null;
     const coverFile = req.files?.cover ? req.files.cover[0] : null;
 
-    if (!audioFile) {
-      return res.status(400).json({ message: "Audio file is required" });
-    }
+    if (!audioFile) return res.status(400).json({ message: "Audio file is required" });
 
-    // Get Cloudinary info from multer
     const audioUrl = audioFile.path;
     const audioPublicId = audioFile.filename;
 
@@ -38,11 +35,8 @@ export const addSong = async (req, res) => {
       coverPublicId = coverFile.filename;
     }
 
-    // Cloudinary returns duration only if we explicitly set resource_type: "video" in multer-storage-cloudinary
-    // So we can fetch the file metadata from Cloudinary to get duration
-    const audioMetadata = await cloudinary.api.resource(audioPublicId, {
-      resource_type: "video",
-    });
+    // Fetch duration from Cloudinary
+    const audioMetadata = await cloudinary.api.resource(audioPublicId, { resource_type: "video" });
 
     let duration = null;
     if (audioMetadata.duration) {
@@ -52,7 +46,7 @@ export const addSong = async (req, res) => {
       duration = `${minutes}:${seconds.toString().padStart(2, "0")}`;
     }
 
-    // Create song in DB
+    // Create song
     const song = await Song.create({
       title,
       artist,
@@ -76,8 +70,17 @@ export const addSong = async (req, res) => {
 // Get all songs
 export const getSongs = async (req, res) => {
   try {
-    const songs = await Song.findAll();
-    res.status(200).json(songs);
+    const userId = req.user?.id; // optional if user is logged in
+    const songs = await Song.findAll({
+      include: userId ? [{ model: User, as: "Likers", where: { id: userId }, required: false }] : [],
+    });
+
+    const formatted = songs.map((song) => ({
+      ...song.toJSON(),
+      likedByUser: song.Likers?.length > 0 || false,
+    }));
+
+    res.status(200).json(formatted);
   } catch (error) {
     console.error("Error fetching songs:", error);
     res.status(500).json({ message: "Server error" });
@@ -88,13 +91,18 @@ export const getSongs = async (req, res) => {
 export const getSongById = async (req, res) => {
   try {
     const { id } = req.params;
-    const song = await Song.findByPk(id);
+    const userId = req.user?.id;
 
-    if (!song) {
-      return res.status(404).json({ message: "Song not found" });
-    }
+    const song = await Song.findByPk(id, {
+      include: userId ? [{ model: User, as: "Likers", where: { id: userId }, required: false }] : [],
+    });
 
-    res.status(200).json(song);
+    if (!song) return res.status(404).json({ message: "Song not found" });
+
+    res.status(200).json({
+      ...song.toJSON(),
+      likedByUser: song.Likers?.length > 0 || false,
+    });
   } catch (error) {
     console.error("Error fetching song:", error);
     res.status(500).json({ message: "Server error" });
@@ -107,30 +115,84 @@ export const deleteSong = async (req, res) => {
     const { id } = req.params;
     const song = await Song.findByPk(id);
 
-    if (!song) {
-      return res.status(404).json({ message: "Song not found" });
-    }
+    if (!song) return res.status(404).json({ message: "Song not found" });
 
-    // Delete song audio from Cloudinary
     if (song.audioPublicId) {
-      await cloudinary.uploader.destroy(song.audioPublicId, {
-        resource_type: "video", // audio files are treated as "video"
-      });
+      await cloudinary.uploader.destroy(song.audioPublicId, { resource_type: "video" });
     }
-
-    // Delete cover image from Cloudinary
     if (song.coverPublicId) {
-      await cloudinary.uploader.destroy(song.coverPublicId, {
-        resource_type: "image",
-      });
+      await cloudinary.uploader.destroy(song.coverPublicId, { resource_type: "image" });
     }
 
-    // Delete song from database
     await song.destroy();
-
     res.status(200).json({ message: "Song deleted successfully" });
   } catch (error) {
     console.error("Error deleting song:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Like a song
+export const likeSong = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const songId = req.params.id;
+
+    const song = await Song.findByPk(songId);
+    const user = await User.findByPk(userId);
+
+    if (!song) return res.status(404).json({ message: "Song not found" });
+
+    const alreadyLiked = await LikedSong.findOne({ where: { userId, songId } });
+    if (alreadyLiked) return res.status(400).json({ message: "Song already liked" });
+
+    await user.addLikedSong(song);
+    song.likesCount += 1;
+    await song.save();
+
+    res.json({ message: "Song liked successfully", data: { songId, likesCount: song.likesCount } });
+  } catch (error) {
+    console.error("Error liking song:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Unlike a song
+export const unlikeSong = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const songId = req.params.id;
+
+    const song = await Song.findByPk(songId);
+    const user = await User.findByPk(userId);
+
+    if (!song) return res.status(404).json({ message: "Song not found" });
+
+    const likedEntry = await LikedSong.findOne({ where: { userId, songId } });
+    if (!likedEntry) return res.status(400).json({ message: "Song not liked yet" });
+
+    await user.removeLikedSong(song);
+    if (song.likesCount > 0) song.likesCount -= 1;
+    await song.save();
+
+    res.json({ message: "Song unliked successfully", data: { songId, likesCount: song.likesCount } });
+  } catch (error) {
+    console.error("Error unliking song:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Get all liked songs of logged-in user
+export const getUserLikedSongs = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const user = await User.findByPk(userId, {
+      include: [{ model: Song, as: "LikedSongs" }],
+    });
+
+    res.json({ message: "success", data: user.LikedSongs });
+  } catch (error) {
+    console.error("Error fetching liked songs:", error);
     res.status(500).json({ message: "Server error" });
   }
 };

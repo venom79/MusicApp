@@ -57,6 +57,12 @@ const Song = sequelize.define("Song", {
     type: DataTypes.STRING,
     allowNull: true, // Cloudinary public_id for deletion
   },
+  
+  likesCount: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0, // stores total likes
+  },
 });
 
 export default Song;
