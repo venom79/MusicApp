@@ -4,6 +4,7 @@ import path, { dirname } from "path";
 import { fileURLToPath } from "url";
 import userRouter from "./routes/user.js";
 import songRouter from "./routes/song.js";
+import playlistRouter from "./routes/playlist.js";
 
 const app = express();
 
@@ -19,5 +20,6 @@ app.use(express.static(path.join(__dirname, "public")));
 // Routes
 app.use("/api/v1/user", userRouter);
 app.use("/api/v1/songs", songRouter);
+app.use("/api/v1/playlist", playlistRouter);
 
 export default app;
