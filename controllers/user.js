@@ -86,8 +86,8 @@ export const login = async (req, res) => {
 
 export const getProfile = async (req, res) => {
   try {
-    const { id } = req.params;  // /profile/:id
-
+    const { id } = req.user;
+    
     const user = await User.findByPk(id, {
       attributes: ["id", "username", "email"] // exclude password
     });
@@ -99,6 +99,22 @@ export const getProfile = async (req, res) => {
     res.status(200).json(user);
   } catch (error) {
     console.error("Error fetching profile:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Logout controller
+export const logout = async (req, res) => {
+  try {
+    res.clearCookie("token", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production", // only true in production
+      sameSite: "strict",
+    });
+
+    res.status(200).json({ message: "Logged out successfully" });
+  } catch (error) {
+    console.error("Logout error:", error);
     res.status(500).json({ message: "Server error" });
   }
 };
